@@ -18,11 +18,11 @@
 
   #hud{
     position:fixed;top:0;left:0;right:0;padding:18px 22px;
-    display:flex;justify-content:space-between;align-items:center;
+    display:flex;justify-content:space-between;align-items:center;gap:14px;
     z-index:20;pointer-events:none;font-size:.8rem;letter-spacing:.18em;
     text-transform:uppercase;color:rgba(253,246,227,.55);
   }
-  #progressWrap{flex:1;max-width:340px;margin:0 24px;height:2px;background:rgba(232,200,119,.18);border-radius:2px;overflow:hidden}
+  #progressWrap{flex:1;max-width:340px;height:2px;background:rgba(232,200,119,.18);border-radius:2px;overflow:hidden}
   #progressBar{height:100%;width:0%;background:linear-gradient(90deg,#e8c877,#f4e3b0);border-radius:2px;transition:width .35s ease}
   #zone{color:var(--gold);font-weight:500;white-space:nowrap}
   #hint{opacity:.5;font-size:.7rem}
@@ -66,12 +66,13 @@
   }
   #letterOverlay.open{opacity:1;pointer-events:auto}
   .letter{
-    position:relative;width:min(92vw,520px);max-height:80vh;overflow-y:auto;
+    position:relative;width:min(92vw,520px);max-height:82vh;overflow-y:auto;
     padding:34px 30px 30px;border-radius:6px;
     background:linear-gradient(160deg,#fdf6e3,#f3e6c4 70%,#ead9b0);
     color:#3a2d1c;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 1px rgba(232,200,119,.6);
     transform:translateY(18px) scale(.97);transition:transform .45s ease;
     font-family:'Cormorant Garamond',serif;
+    -webkit-overflow-scrolling:touch;
   }
   #letterOverlay.open .letter{transform:translateY(0) scale(1)}
   .letter h3{
@@ -120,16 +121,28 @@
     font-size:clamp(1.25rem,3.6vw,2rem);color:var(--gold-soft);line-height:1.55;max-width:640px;
   }
 
-  @media (max-width:600px){
-    #hud{padding:14px 16px;font-size:.62rem;letter-spacing:.1em}
-    #progressWrap{margin:0 12px;max-width:none}
+  /* ---- RESPONSIVE CELULAR ---- */
+  @media (max-width:700px){
+    #hud{padding:14px 16px;font-size:.62rem;letter-spacing:.1em;gap:10px}
+    #progressWrap{margin:0;max-width:none}
     #hint{display:none}
-    #controls{bottom:18px;gap:10px}
-    .btn{padding:10px 16px;font-size:.62rem;letter-spacing:.14em}
-    .msg{padding:14px 18px;max-width:90vw;font-size:clamp(1rem,4.2vw,1.35rem)}
-    #letterBtn{bottom:82px;font-size:.62rem;padding:10px 18px}
-    .letter{padding:28px 22px 24px}
-    .letter p{font-size:1rem}
+    #controls{bottom:calc(18px + env(safe-area-inset-bottom));gap:10px}
+    .btn{padding:12px 18px;font-size:.62rem;letter-spacing:.14em}
+    .msg{padding:14px 18px;max-width:90vw;font-size:clamp(1rem,4.2vw,1.35rem);line-height:1.5}
+    #letterBtn{bottom:calc(84px + env(safe-area-inset-bottom));font-size:.62rem;padding:11px 18px}
+    .letter{padding:30px 22px 26px;max-height:80vh}
+    .letter h3{font-size:1.25rem}
+    .letter p{font-size:1rem;line-height:1.7;text-align:left}
+    .overlay{padding:24px 20px}
+    .overlay h1{font-size:clamp(2rem,11vw,3.2rem)}
+    .overlay p{font-size:.82rem;line-height:1.8;margin-bottom:1.8em}
+  }
+  @media (max-height:520px){
+    #hud{padding:10px 14px}
+    #controls{bottom:12px}
+    #letterBtn{bottom:70px}
+    .overlay h1{font-size:clamp(1.6rem,7vw,2.6rem)}
+    .overlay p{margin-bottom:1.2em}
   }
 </style>
 </head>
@@ -166,7 +179,8 @@
 <div class="overlay" id="startScreen">
   <h1>Nuestra<br>Aventura</h1>
   <p>Un camino largo, sin prisa y sin peligros.<br>
-     Solo tú, el cielo y todo lo que quiero decirte.<br><br>
+     Solo tú, el cielo y todo lo que quiero decirte<br>
+     aunque estemos a kilómetros de distancia.<br><br>
      Muévete con <span class="kbd">◀ ▶</span> o <span class="kbd">A / D</span>.<br>
      Cuando aparezca una carta, ábrela.</p>
   <button class="btn" id="btnStart" style="padding:14px 40px">Comenzar</button>
@@ -244,28 +258,28 @@
   }
 
   /* =========================================================
-     MENSAJES — frases de 2 y 3 líneas
+     MENSAJES — relación a distancia (2 y 3 líneas)
      ========================================================= */
   const MESSAGES = [
-    { x: 500,   where:"sky",  text:"Todo empezó con una mirada que duró<br>un segundo de más, y sin darme cuenta<br>ya estaba pensando en ti." },
-    { x: 1500,  where:"sky",  text:"Y sin darme cuenta, ya no quería<br>mirar a nadie más. El mundo entero<br>se volvió un fondo, y tú el centro." },
-    { x: 2500,  where:"sea",  text:"Contigo hasta el mar se queda quieto.<br>Las olas bajan la voz para escucharte<br>y yo me quedo callado, mirándote." },
-    { x: 3500,  where:"sky",  text:"No sé a dónde vamos.<br>Solo sé con quién, y con eso<br>me basta para el resto del camino." },
-    { x: 4500,  where:"sea",  text:"Cada ola suena a tu nombre.<br>Lo repite el agua, lo repite el viento,<br>y yo lo repito por si acaso." },
-    { x: 5500,  where:"sea",  text:"Si me pierdo, búscame donde<br>el agua se vuelve cielo. Ahí estaré,<br>esperando que llegues a buscarme." },
-    { x: 6500,  where:"sky",  text:"Me gusta el silencio cuando es contigo.<br>No hace falta hablar para saber<br>que los dos estamos pensando lo mismo." },
-    { x: 7500,  where:"star", text:"Subimos tanto que ahora<br>caminamos entre estrellas, y aun así<br>la más brillante sigues siendo tú." },
-    { x: 8500,  where:"star", text:"Hay miles, y aun así solo busco la tuya.<br>La reconocería entre todas,<br>como reconozco tu voz en la oscuridad." },
-    { x: 9500,  where:"star", text:"Tú eres la única que no titubea.<br>Cuando todo se mueve, tú te quedas;<br>y cuando me pierdo, tú me encuentras." },
-    { x: 10500, where:"sky",  text:"Y de pronto, amaneció.<br>Como si el cielo, cansado de esperar,<br>hubiera decidido verte despertar." },
-    { x: 11500, where:"sky",  text:"Como si el cielo también quisiera verte.<br>Se pinta de naranja solo para ti,<br>y yo me quedo mirando, sin decir nada." },
-    { x: 12500, where:"sea",  text:"Un día más a tu lado.<br>Otro amanecer que no quiero perder,<br>otra razón para no soltarte nunca." },
-    { x: 13500, where:"sky",  text:"Lo simple se vuelve enorme contigo.<br>Un mensaje, una risa, un silencio;<br>todo pesa distinto cuando estás." },
-    { x: 14500, where:"star", text:"Vamos a la luna.<br>Ahí nadie nos molesta, nadie opina,<br>y el tiempo se queda dormido con nosotros." },
+    { x: 500,   where:"sky",  text:"Todo empezó en una pantalla:<br>tu voz, tu risa, un “hola” cualquiera…<br>y yo ya no quise cerrar la ventana." },
+    { x: 1500,  where:"sky",  text:"Nos separan cientos de kilómetros<br>y aun así te siento más cerca<br>que a cualquiera que tenga al lado." },
+    { x: 2500,  where:"sea",  text:"Contigo la distancia se vuelve un detalle.<br>No importa cuántas horas de camino haya<br>si al final del día estás en mi teléfono." },
+    { x: 3500,  where:"sky",  text:"No sé cuándo podré abrazarte.<br>Solo sé que cada día que pasa<br>me dan más ganas de intentarlo." },
+    { x: 4500,  where:"sea",  text:"Cada videollamada se corta<br>y siempre me quedo mirando la pantalla<br>como si fueras a volver a aparecer." },
+    { x: 5500,  where:"sea",  text:"Si me pierdo, búscame en un mensaje<br>a las tres de la mañana. Ahí estaré,<br>despierto, esperando tu “¿estás?”." },
+    { x: 6500,  where:"sky",  text:"Me gusta el silencio cuando es contigo:<br>los dos callados, cada uno en su cuarto,<br>sabiendo que el otro sigue ahí." },
+    { x: 7500,  where:"star", text:"Nos vemos en sueños más que en persona,<br>y aun así eres la persona más real<br>que tengo en mi vida." },
+    { x: 8500,  where:"star", text:"Hay miles de personas en mi ciudad<br>y solo busco tu nombre en la pantalla,<br>como si fuera el único que existe." },
+    { x: 9500,  where:"star", text:"Tú eres la que no titubea.<br>Cuando la señal se cae, tú te quedas;<br>cuando me pierdo, tú me escribes." },
+    { x: 10500, where:"sky",  text:"Y de pronto amaneció en tu hora,<br>no en la mía. Y me quedé despierto<br>solo para verte despertar." },
+    { x: 11500, where:"sky",  text:"Como si el cielo también quisiera verte.<br>Se pinta de naranja solo para ti,<br>y yo lo miro desde lejos, sin decir nada." },
+    { x: 12500, where:"sea",  text:"Un día menos para verte.<br>Otro amanecer que no quiero perder,<br>otra razón para no soltarte nunca." },
+    { x: 13500, where:"sky",  text:"Lo simple se vuelve enorme contigo:<br>un audio, una foto, un “te quiero” escrito;<br>todo pesa distinto cuando estás lejos." },
+    { x: 14500, where:"star", text:"Vamos a la luna, donde no haya señal,<br>donde nadie nos moleste ni opine,<br>y el tiempo se quede dormido con nosotros." },
     { x: 15400, where:"star", text:"Y si el camino se acaba…<br>lo inventamos otra vez, desde cero,<br>con tal de seguir caminando juntos." }
   ];
 
-  const FINAL_TEXT = "No es el final de nada. Es solo el punto donde el camino se vuelve a nosotros.";
+  const FINAL_TEXT = "No es el final de nada. Es solo el punto donde el camino se vuelve a nosotros, y la distancia deja de importar.";
 
   const msgLayer = document.getElementById('messages');
   const msgEls = MESSAGES.map(m => {
@@ -500,534 +514,470 @@
     const c = Math.sin(worldX * 0.0004 + 2.1) * 30;
     return H * GROUND_BASE + a + b + c;
   }
-
-  /* =========================================================
+    /* =========================================================
      DIBUJO — CIELO
      ========================================================= */
   function drawSky(){
-    const zone = zoneAt(state.camX + W/2);
-    const idx = ZONES.indexOf(zone);
-    const next = ZONES[Math.min(idx+1, ZONES.length-1)];
-    const span = (next.at - zone.at) || 1;
-    const t = Math.min(1, Math.max(0, (state.camX + W/2 - zone.at) / span));
+    const zone = zoneAt(state.camX + W / 2);
+    const [c1, c2, c3] = zone.sky;
 
-    const g = ctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,    lerpColor(zone.sky[0], next.sky[0], t));
-    g.addColorStop(0.55, lerpColor(zone.sky[1], next.sky[1], t));
-    g.addColorStop(1,    lerpColor(zone.sky[2], next.sky[1], t));
+    const g = ctx.createLinearGradient(0, 0, 0, H * GROUND_BASE + 40);
+    g.addColorStop(0, c1);
+    g.addColorStop(0.55, c2);
+    g.addColorStop(1, c3);
     ctx.fillStyle = g;
-    ctx.fillRect(0,0,W,H);
-  }
-    function drawStars(){
-    const t = state.t;
-    for (const s of stars){
-      const x = mod(s.x - state.camX * 0.35, W + 200) - 100;
-      const a = 0.3 + 0.7 * Math.abs(Math.sin(t*0.001*s.sp + s.tw));
-      ctx.beginPath();
-      ctx.arc(x, s.y*H, s.r, 0, Math.PI*2);
-      ctx.fillStyle = `rgba(255,248,225,${a*0.9})`;
-      ctx.fill();
+    ctx.fillRect(0, 0, W, H);
+
+    // halo de luna que se intensifica en la última zona
+    const moonT = Math.min(1, Math.max(0, (state.camX - 12800) / 2600));
+    if (moonT > 0){
+      const mx = W * 0.78, my = H * 0.20;
+      const rg = ctx.createRadialGradient(mx, my, 0, mx, my, Math.min(W, H) * 0.42);
+      rg.addColorStop(0, `rgba(240,235,255,${0.16 * moonT})`);
+      rg.addColorStop(1, 'rgba(240,235,255,0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, H);
     }
   }
 
+  /* =========================================================
+     DIBUJO — ESTRELLAS, CORAZONES Y CONSTELACIONES
+     ========================================================= */
+  function drawStars(){
+    const cam = state.camX;
+    for (const s of stars){
+      const sx = mod(s.x - cam * 0.15, W + 200) - 100;
+      const sy = s.y * H;
+      const tw = 0.45 + 0.55 * Math.sin(state.t * s.sp + s.tw);
+      ctx.globalAlpha = tw * 0.9;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(sx, sy, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
   function drawShooting(){
-    for (let i = shooting.length-1; i >= 0; i--){
+    for (let i = shooting.length - 1; i >= 0; i--){
       const s = shooting[i];
-      s.life += 1;
+      s.life++;
       const p = s.life / s.max;
-      if (p >= 1){ shooting.splice(i,1); continue; }
-      const x = s.x - state.camX * 0.35 + p * 180;
-      const y = s.y * H + p * 90;
+      if (p >= 1){ shooting.splice(i, 1); continue; }
+      const sx = mod(s.x - state.camX * 0.15, W + 300) - 150 + p * 220;
+      const sy = s.y * H + p * 120;
       const a = Math.sin(p * Math.PI);
-      const grad = ctx.createLinearGradient(x, y, x - s.len, y - s.len*0.5);
+      const grad = ctx.createLinearGradient(sx, sy, sx - s.len, sy - s.len * 0.55);
       grad.addColorStop(0, `rgba(255,255,255,${a})`);
       grad.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.strokeStyle = grad;
       ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x - s.len, y - s.len*0.5);
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx - s.len, sy - s.len * 0.55);
       ctx.stroke();
     }
   }
 
-  function drawMoon(){
-    const mx = W*0.82 - state.camX*0.02;
-    const my = H*0.16;
-    const r = Math.min(W,H)*0.07;
-
-    const glow = ctx.createRadialGradient(mx,my,r*0.4,mx,my,r*4);
-    glow.addColorStop(0,'rgba(255,240,200,.22)');
-    glow.addColorStop(1,'rgba(255,240,200,0)');
-    ctx.fillStyle = glow;
-    ctx.beginPath(); ctx.arc(mx,my,r*4,0,Math.PI*2); ctx.fill();
-
-    const mg = ctx.createRadialGradient(mx-r*0.3,my-r*0.3,r*0.2,mx,my,r);
-    mg.addColorStop(0,'#fffdf2');
-    mg.addColorStop(1,'#e8d9a8');
-    ctx.beginPath(); ctx.arc(mx,my,r,0,Math.PI*2); ctx.fillStyle = mg; ctx.fill();
-
-    ctx.globalAlpha = 0.12;
-    ctx.fillStyle = '#b8a878';
-    ctx.beginPath(); ctx.arc(mx+r*0.25,my-r*0.15,r*0.16,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(mx-r*0.3,my+r*0.25,r*0.11,0,Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(mx+r*0.1,my+r*0.4,r*0.08,0,Math.PI*2); ctx.fill();
-    ctx.globalAlpha = 1;
-  }
-
-  function drawClouds(){
-    for (const c of clouds){
-      const x = mod(c.x - state.camX*0.25 - state.t*0.004*c.sp*60, W+500) - 250;
-      ctx.beginPath();
-      ctx.ellipse(x, c.y*H, c.w, c.h, 0, 0, Math.PI*2);
-      ctx.fillStyle = `rgba(255,250,235,${c.a})`;
-      ctx.fill();
-    }
-  }
-
-  function drawBirds(){
-    ctx.strokeStyle = 'rgba(20,25,45,.55)';
-    ctx.lineCap = 'round';
-    for (const b of birds){
-      const x = mod(b.x - state.camX*0.55 + Math.sin(state.t*0.0004*b.sp + b.ph)*40, W+300) - 150;
-      const y = b.y*H + Math.sin(state.t*0.001*b.sp + b.ph)*10;
-      const flap = Math.sin(state.t*0.006*b.sp + b.ph) * 5 * b.s;
-      ctx.lineWidth = 1.6*b.s;
-      ctx.beginPath();
-      ctx.moveTo(x - 7*b.s, y + flap);
-      ctx.quadraticCurveTo(x - 3*b.s, y - 3*b.s, x, y);
-      ctx.quadraticCurveTo(x + 3*b.s, y - 3*b.s, x + 7*b.s, y + flap);
-      ctx.stroke();
-    }
-  }
-
-  /* =========================================================
-     DIBUJO — MAR
-     ========================================================= */
-  function drawSea(){
-    const zone = zoneAt(state.camX + W/2);
-    const horizon = H*0.72;
-    const g = ctx.createLinearGradient(0,horizon,0,H);
-    g.addColorStop(0,'rgba(255,255,255,.05)');
-    g.addColorStop(1, zone.sea);
-    ctx.fillStyle = g;
-    ctx.fillRect(0,horizon,W,H-horizon);
-
-    const mx = W*0.82 - state.camX*0.02;
-    for (let i = 0; i < 22; i++){
-      const y = horizon + 8 + i*((H-horizon)/24);
-      const w = 26 + i*3 + Math.sin(state.t*0.002 + i)*8;
-      const a = 0.16 * (1 - i/24);
-      ctx.fillStyle = `rgba(255,240,200,${a})`;
-      ctx.fillRect(mx - w/2 + Math.sin(state.t*0.0015 + i*0.8)*10, y, w, 2);
-    }
-
-    ctx.strokeStyle = 'rgba(232,200,119,.13)';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 26; i++){
-      const y = horizon + 14 + i*((H-horizon)/28);
-      const off = Math.sin(state.t*0.0012 + i*0.7)*26;
-      const x = mod(i*137 - state.camX*0.18 + off, W+200) - 100;
-      ctx.beginPath();
-      ctx.moveTo(x,y);
-      ctx.lineTo(x + 60 + (i%4)*22, y);
-      ctx.stroke();
-    }
-  }
-
-  function drawBoats(){
-    for (const b of boats){
-      const x = mod(b.x - state.camX*0.3, W+400) - 200;
-      const y = b.y*H + Math.sin(state.t*0.001 + b.ph)*2;
-      ctx.fillStyle = 'rgba(10,14,30,.65)';
-      ctx.beginPath();
-      ctx.moveTo(x - 16*b.s, y);
-      ctx.lineTo(x + 16*b.s, y);
-      ctx.lineTo(x + 11*b.s, y + 6*b.s);
-      ctx.lineTo(x - 11*b.s, y + 6*b.s);
-      ctx.closePath();
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x, y - 22*b.s);
-      ctx.lineTo(x + 12*b.s, y - 4*b.s);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(232,200,119,.35)';
-      ctx.fill();
-    }
-  }
-
-  function drawWhales(){
-    for (const w of whales){
-      const x = mod(w.x - state.camX*0.5, W+600) - 300;
-      const y = w.y*H + Math.sin(state.t*0.0008 + w.ph)*6;
-      ctx.fillStyle = 'rgba(8,12,28,.55)';
-      ctx.beginPath();
-      ctx.ellipse(x, y, 46*w.s, 12*w.s, 0, 0, Math.PI*2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.moveTo(x + 42*w.s, y);
-      ctx.lineTo(x + 62*w.s, y - 12*w.s);
-      ctx.lineTo(x + 58*w.s, y + 8*w.s);
-      ctx.closePath();
-      ctx.fill();
-    }
-  }
-
-  /* =========================================================
-     DIBUJO — TERRENO
-     ========================================================= */
-  function drawHills(){
+  function heartPath(x, y, size){
     ctx.beginPath();
-    ctx.moveTo(0,H);
-    for (let px = 0; px <= W; px += 16){
-      const wx = state.camX*0.45 + px;
-      ctx.lineTo(px, H*0.70 + Math.sin(wx*0.0012)*40 + Math.sin(wx*0.0005+1)*60);
-    }
-    ctx.lineTo(W,H); ctx.closePath();
-    ctx.fillStyle = 'rgba(10,16,38,.55)';
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.moveTo(0,H);
-    for (let px = 0; px <= W; px += 14){
-      const wx = state.camX*0.7 + px;
-      ctx.lineTo(px, H*0.76 + Math.sin(wx*0.0018+2)*28 + Math.sin(wx*0.0007)*40);
-    }
-    ctx.lineTo(W,H); ctx.closePath();
-    ctx.fillStyle = 'rgba(7,11,26,.75)';
-    ctx.fill();
-  }
-
-  function drawGround(){
-    ctx.beginPath();
-    ctx.moveTo(0,H);
-    for (let px = 0; px <= W; px += 8) ctx.lineTo(px, groundY(state.camX+px));
-    ctx.lineTo(W,H); ctx.closePath();
-    const g = ctx.createLinearGradient(0,H*0.7,0,H);
-    g.addColorStop(0,'#141a30');
-    g.addColorStop(1,'#05070f');
-    ctx.fillStyle = g;
-    ctx.fill();
-
-    ctx.beginPath();
-    for (let px = 0; px <= W; px += 8){
-      const y = groundY(state.camX+px);
-      px === 0 ? ctx.moveTo(px,y) : ctx.lineTo(px,y);
-    }
-    ctx.strokeStyle = 'rgba(232,200,119,.22)';
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-  }
-
-  function drawFlora(){
-    ctx.lineWidth = 1.4;
-    for (const f of flora){
-      const sx = f.x - state.camX;
-      if (sx < -40 || sx > W + 40) continue;
-      const gy = groundY(f.x);
-      const sway = Math.sin(state.t*0.0016 + f.ph) * 3;
-
-      ctx.strokeStyle = 'rgba(120,150,120,.45)';
-      ctx.beginPath();
-      ctx.moveTo(sx, gy);
-      ctx.quadraticCurveTo(sx + sway*0.5, gy - f.h*0.6, sx + sway, gy - f.h);
-      ctx.stroke();
-
-      if (f.flower){
-        const petalColor = f.hue < 0.5 ? '232,200,119' : '255,180,210';
-        const a = 0.55 + 0.45*Math.abs(Math.sin(state.t*0.002 + f.ph));
-        ctx.beginPath();
-        ctx.arc(sx + sway, gy - f.h, 2.2, 0, Math.PI*2);
-        ctx.fillStyle = `rgba(${petalColor},${a})`;
-        ctx.fill();
-
-        const glow = ctx.createRadialGradient(sx+sway, gy-f.h, 0, sx+sway, gy-f.h, 9);
-        glow.addColorStop(0, `rgba(${petalColor},${a*0.35})`);
-        glow.addColorStop(1, `rgba(${petalColor},0)`);
-        ctx.fillStyle = glow;
-        ctx.beginPath(); ctx.arc(sx+sway, gy-f.h, 9, 0, Math.PI*2); ctx.fill();
-      }
-    }
-  }
-
-  function drawLanterns(){
-    for (const l of lanterns){
-      const sx = l.x - state.camX;
-      if (sx < -80 || sx > W + 80) continue;
-      const gy = groundY(l.x);
-      const h = 78;
-      const sway = Math.sin(state.t*0.0012 + l.ph) * 4;
-      const lx = sx + sway;
-      const ly = gy - h;
-
-      ctx.strokeStyle = 'rgba(232,200,119,.28)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(sx, gy);
-      ctx.lineTo(lx, ly);
-      ctx.stroke();
-
-      const pulse = 0.55 + 0.45*Math.abs(Math.sin(state.t*0.0018 + l.ph));
-      const glow = ctx.createRadialGradient(lx, ly, 0, lx, ly, 46);
-      glow.addColorStop(0, `rgba(255,220,150,${0.42*pulse})`);
-      glow.addColorStop(1, 'rgba(255,220,150,0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(lx, ly, 46, 0, Math.PI*2); ctx.fill();
-
-      ctx.fillStyle = `rgba(255,232,180,${0.85*pulse})`;
-      ctx.beginPath(); ctx.arc(lx, ly, 4.5, 0, Math.PI*2); ctx.fill();
-    }
-  }
-
-  function drawFireflies(){
-    for (const f of fireflies){
-      const sx = f.x - state.camX;
-      if (sx < -30 || sx > W + 30) continue;
-      const x = sx + Math.sin(state.t*0.0007*f.sp + f.ph) * 22;
-      const y = f.y*H + Math.cos(state.t*0.0009*f.sp + f.ph) * 16;
-      const a = 0.15 + 0.85*Math.abs(Math.sin(state.t*0.0022*f.sp + f.ph));
-
-      const glow = ctx.createRadialGradient(x,y,0,x,y,f.r*7);
-      glow.addColorStop(0, `rgba(255,235,150,${a*0.7})`);
-      glow.addColorStop(1, 'rgba(255,235,150,0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(x,y,f.r*7,0,Math.PI*2); ctx.fill();
-
-      ctx.beginPath(); ctx.arc(x,y,f.r,0,Math.PI*2);
-      ctx.fillStyle = `rgba(255,250,210,${a})`;
-      ctx.fill();
-    }
-  }
-
-  function drawPetals(){
-    for (const p of petals){
-      const x = mod(p.x - state.camX*0.8 - state.t*0.02*p.sp, W+200) - 100;
-      const y = mod(p.y*H + state.t*0.015*p.sp, H+100) - 50;
-      const rot = p.rot + state.t*0.001*p.sp;
-      ctx.save();
-      ctx.translate(x,y);
-      ctx.rotate(rot);
-      ctx.beginPath();
-      ctx.ellipse(0,0,p.r*1.6,p.r*0.8,0,0,Math.PI*2);
-      ctx.fillStyle = 'rgba(255,200,220,.35)';
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  function drawButterflies(){
-    for (const b of butterflies){
-      const sx = b.x - state.camX + Math.sin(state.t*0.0006 + b.ph)*60;
-      if (sx < -40 || sx > W + 40) continue;
-      const y = b.y*H + Math.sin(state.t*0.0013*b.sp + b.ph)*18;
-      const flap = Math.abs(Math.sin(state.t*0.008 + b.ph));
-      const color = b.hue < 0.5 ? '232,200,119' : '190,200,255';
-
-      ctx.save();
-      ctx.translate(sx, y);
-      ctx.fillStyle = `rgba(${color},.7)`;
-      ctx.beginPath();
-      ctx.ellipse(-3, 0, 5*flap + 1, 4, -0.4, 0, Math.PI*2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.ellipse(3, 0, 5*flap + 1, 4, 0.4, 0, Math.PI*2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(255,255,255,.5)';
-      ctx.fillRect(-0.6, -3, 1.2, 6);
-      ctx.restore();
-    }
-  }
-
-  function drawBalloons(){
-    for (const b of balloons){
-      const x = mod(b.x - state.camX*0.6 + Math.sin(state.t*0.0005 + b.ph)*30, W+400) - 200;
-      const y = b.y*H + Math.sin(state.t*0.0008*b.sp + b.ph)*14;
-
-      ctx.save();
-      ctx.translate(x,y);
-      ctx.scale(b.s,b.s);
-
-      ctx.beginPath();
-      ctx.ellipse(0,0,11,14,0,0,Math.PI*2);
-      ctx.fillStyle = 'rgba(232,200,119,.22)';
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(232,200,119,.5)';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(-4,13);
-      ctx.lineTo(0,19);
-      ctx.lineTo(4,13);
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.moveTo(0,19);
-      ctx.quadraticCurveTo(3,26,-2,32);
-      ctx.strokeStyle = 'rgba(232,200,119,.3)';
-      ctx.stroke();
-
-      ctx.restore();
-    }
-  }
-
-  function drawRain(){
-    if (state.rain <= 0.01) return;
-    ctx.strokeStyle = `rgba(180,210,255,${0.35*state.rain})`;
-    ctx.lineWidth = 1;
-    for (const r of rain){
-      const x = mod(r.x - state.camX*0.9, W+200) - 100;
-      const y = mod(r.y*H + state.t*0.35*r.sp, H+100) - 50;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x - 3, y + r.len);
-      ctx.stroke();
-    }
-  }
-
-  /* =========================================================
-     DIBUJO — POSTES, CORAZONES, CONSTELACIONES
-     ========================================================= */
-  function drawPosts(){
-    const visible = posts.filter(p => p.x - state.camX > -200 && p.x - state.camX < W + 200);
-
-    ctx.strokeStyle = 'rgba(15,18,32,.75)';
-    ctx.lineWidth = 1.6;
-    for (let i = 0; i < visible.length - 1; i++){
-      const a = visible[i], b = visible[i+1];
-      const ax = a.x - state.camX, bx = b.x - state.camX;
-      const ay = groundY(a.x) - a.h, by = groundY(b.x) - b.h;
-      for (let k = 0; k < 3; k++){
-        const off = k * 9;
-        const sag = 26 + k * 7 + Math.sin(state.t*0.001 + i + k) * 1.5;
-        ctx.beginPath();
-        ctx.moveTo(ax, ay - off);
-        ctx.quadraticCurveTo((ax+bx)/2, (ay+by)/2 + sag - off, bx, by - off);
-        ctx.stroke();
-      }
-    }
-
-    for (const p of visible){
-      const sx = p.x - state.camX;
-      const gy = groundY(p.x);
-      const topY = gy - p.h;
-
-      ctx.strokeStyle = '#1a1f36';
-      ctx.lineWidth = 5;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(sx, gy);
-      ctx.lineTo(sx + p.lean, topY);
-      ctx.stroke();
-
-      ctx.lineWidth = 3;
-      for (let k = 0; k < 3; k++){
-        const ty = topY + 8 + k * 9;
-        ctx.beginPath();
-        ctx.moveTo(sx - 13 + p.lean, ty);
-        ctx.lineTo(sx + 13 + p.lean, ty);
-        ctx.stroke();
-      }
-
-      const pulse = 0.4 + 0.6*Math.abs(Math.sin(state.t*0.0018 + p.x));
-      for (let k = 0; k < 3; k++){
-        ctx.beginPath();
-        ctx.arc(sx + p.lean, topY + 8 + k*9, 2.2, 0, Math.PI*2);
-        ctx.fillStyle = `rgba(232,200,119,${pulse*0.75})`;
-        ctx.fill();
-      }
-    }
-  }
-
-  function heartPoint(t, s){
-    const x = 16 * Math.pow(Math.sin(t), 3);
-    const y = -(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t));
-    return [x * s * 0.55, y * s * 0.55];
+    ctx.moveTo(x, y + size * 0.35);
+    ctx.bezierCurveTo(x, y, x - size, y - size * 0.2, x - size, y + size * 0.25);
+    ctx.bezierCurveTo(x - size, y + size * 0.75, x, y + size, x, y + size * 1.35);
+    ctx.bezierCurveTo(x, y + size, x + size, y + size * 0.75, x + size, y + size * 0.25);
+    ctx.bezierCurveTo(x + size, y - size * 0.2, x, y, x, y + size * 0.35);
+    ctx.closePath();
   }
 
   function drawHearts(){
+    const cam = state.camX;
     for (const h of hearts){
-      const x = mod(h.x - state.camX * 0.4, W+400) - 200;
-      const y = h.y * H + Math.sin(state.t*0.0009*h.sp + h.ph) * 8;
-      const beat = 1 + Math.sin(state.t*0.003*h.sp + h.ph) * 0.08;
-
+      const sx = h.x - cam * 0.22;
+      if (sx < -120 || sx > W + 120) continue;
+      const sy = h.y * H + Math.sin(state.t * h.sp + h.ph) * 14;
+      const pulse = 0.75 + 0.25 * Math.sin(state.t * 1.6 + h.ph);
       ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(beat, beat);
-
-      ctx.beginPath();
-      for (let i = 0; i <= 60; i++){
-        const [px, py] = heartPoint((i/60)*Math.PI*2, h.s);
-        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
-      }
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(255,170,200,.06)';
+      ctx.globalAlpha = 0.55 * pulse;
+      ctx.shadowColor = 'rgba(255,190,220,.9)';
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = 'rgba(255,225,240,.85)';
+      heartPath(sx, sy, 7 * h.s);
       ctx.fill();
-
-      const n = 22;
-      for (let i = 0; i < n; i++){
-        const t = (i/n) * Math.PI*2;
-        const [px, py] = heartPoint(t, h.s);
-        const tw = 0.35 + 0.65*Math.abs(Math.sin(state.t*0.002 + i*0.9 + h.ph));
-        ctx.beginPath();
-        ctx.arc(px, py, 1.5, 0, Math.PI*2);
-        ctx.fillStyle = `rgba(255,225,240,${tw})`;
-        ctx.fill();
-
-        const glow = ctx.createRadialGradient(px,py,0,px,py,6);
-        glow.addColorStop(0, `rgba(255,200,225,${tw*0.5})`);
-        glow.addColorStop(1, 'rgba(255,200,225,0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath(); ctx.arc(px,py,6,0,Math.PI*2); ctx.fill();
-      }
       ctx.restore();
     }
   }
 
   function drawConstellations(){
-    const center = state.camX + W/2;
-
+    const cam = state.camX;
+    ctx.save();
+    ctx.lineWidth = 0.9;
     for (const c of CONSTELLATIONS){
-      const sx = c.x - state.camX * 0.4;
-      if (sx < -400 || sx > W + 400) continue;
-
-      const dist = Math.abs(c.x - center);
-      const appear = Math.max(0, 1 - dist / 1400);
-      if (appear <= 0.01) continue;
-
+      const baseX = c.x - cam * 0.22;
+      if (baseX < -400 || baseX > W + 400) continue;
       const baseY = c.y * H;
+      const glow = 0.35 + 0.25 * Math.sin(state.t * 0.8 + c.x * 0.001);
 
-      ctx.strokeStyle = `rgba(200,215,255,${appear*0.28})`;
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = `rgba(200,210,255,${glow})`;
       ctx.beginPath();
       c.pts.forEach((p, i) => {
-        const px = sx + p[0], py = baseY + p[1];
-        i === 0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+        const px = baseX + p[0], py = baseY + p[1];
+        i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
       });
       ctx.stroke();
 
-      c.pts.forEach((p, i) => {
-        const px = sx + p[0], py = baseY + p[1];
-        const tw = 0.5 + 0.5*Math.abs(Math.sin(state.t*0.002 + i*1.3 + c.x));
-        const r = 2.4;
-
-        const glow = ctx.createRadialGradient(px,py,0,px,py,r*6);
-        glow.addColorStop(0, `rgba(220,235,255,${appear*tw*0.8})`);
-        glow.addColorStop(1, 'rgba(220,235,255,0)');
-        ctx.fillStyle = glow;
-        ctx.beginPath(); ctx.arc(px,py,r*6,0,Math.PI*2); ctx.fill();
-
-        ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2);
-        ctx.fillStyle = `rgba(255,255,255,${appear*tw})`;
+      for (const p of c.pts){
+        const px = baseX + p[0], py = baseY + p[1];
+        ctx.fillStyle = 'rgba(255,255,255,.95)';
+        ctx.shadowColor = 'rgba(180,200,255,.9)';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(px, py, 1.9, 0, Math.PI * 2);
         ctx.fill();
-      });
+        ctx.shadowBlur = 0;
+      }
 
       ctx.font = 'italic 12px "Cormorant Garamond", serif';
-      ctx.fillStyle = `rgba(232,200,119,${appear*0.6})`;
+      ctx.fillStyle = `rgba(232,200,119,${glow})`;
       ctx.textAlign = 'center';
-      ctx.fillText(c.name, sx + 100, baseY + 34);
-      ctx.textAlign = 'left';
+      ctx.fillText(c.name, baseX + 110, baseY + 38);
+    }
+    ctx.restore();
+  }
+
+  /* =========================================================
+     DIBUJO — NUBES, AVES, GLOBOS, MARIPOSAS, PÉTALOS
+     ========================================================= */
+  function drawClouds(){
+    const cam = state.camX;
+    for (const c of clouds){
+      const sx = mod(c.x - cam * 0.35 + state.t * c.sp * 6, W + 500) - 250;
+      const sy = c.y * H;
+      ctx.fillStyle = `rgba(255,255,255,${c.a})`;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, c.w * 0.5, c.h * 0.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx + c.w * 0.28, sy - c.h * 0.2, c.w * 0.32, c.h * 0.42, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx - c.w * 0.3, sy + c.h * 0.08, c.w * 0.3, c.h * 0.36, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawBirds(){
+    const cam = state.camX;
+    ctx.strokeStyle = 'rgba(20,20,40,.55)';
+    ctx.lineWidth = 1.4;
+    for (const b of birds){
+      const sx = mod(b.x - cam * 0.5 + state.t * b.sp * 10, W + 200) - 100;
+      const sy = b.y * H + Math.sin(state.t * b.sp + b.ph) * 8;
+      const flap = Math.sin(state.t * 6 + b.ph) * 4 * b.s;
+      ctx.beginPath();
+      ctx.moveTo(sx - 7 * b.s, sy + flap);
+      ctx.quadraticCurveTo(sx, sy - 4 * b.s, sx + 7 * b.s, sy + flap);
+      ctx.stroke();
+    }
+  }
+
+  function drawBalloons(){
+    const cam = state.camX;
+    for (const b of balloons){
+      const sx = b.x - cam * 0.4;
+      if (sx < -120 || sx > W + 120) continue;
+      const sy = b.y * H + Math.sin(state.t * b.sp + b.ph) * 16;
+      ctx.save();
+      ctx.globalAlpha = 0.7;
+      ctx.fillStyle = 'rgba(232,200,119,.75)';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, 9 * b.s, 11 * b.s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(232,200,119,.35)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy + 11 * b.s);
+      ctx.lineTo(sx, sy + 24 * b.s);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawButterflies(){
+    const cam = state.camX;
+    for (const b of butterflies){
+      const sx = b.x - cam * 0.85;
+      if (sx < -60 || sx > W + 60) continue;
+      const sy = b.y * H + Math.sin(state.t * b.sp * 2 + b.ph) * 18;
+      const wing = Math.abs(Math.sin(state.t * 8 + b.ph));
+      ctx.save();
+      ctx.globalAlpha = 0.75;
+      ctx.fillStyle = b.hue > 0.5 ? 'rgba(255,214,150,.9)' : 'rgba(200,230,255,.9)';
+      ctx.beginPath();
+      ctx.ellipse(sx - 3, sy, 4 * wing + 1, 3, -0.5, 0, Math.PI * 2);
+      ctx.ellipse(sx + 3, sy, 4 * wing + 1, 3, 0.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawPetals(){
+    const cam = state.camX;
+    for (const p of petals){
+      const sx = mod(p.x - cam * 0.9 + Math.sin(state.t * p.sp + p.ph) * 30, W + 100) - 50;
+      const sy = mod(p.y * H + state.t * p.sp * 22, H + 100) - 50;
+      ctx.save();
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = 'rgba(255,220,235,.85)';
+      ctx.translate(sx, sy);
+      ctx.rotate(p.rot + state.t * p.sp);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* =========================================================
+     DIBUJO — MAR, BARCOS Y BALLENAS
+     ========================================================= */
+  function drawSea(){
+    const zone = zoneAt(state.camX + W / 2);
+    const horizon = H * GROUND_BASE - 60;
+
+    const g = ctx.createLinearGradient(0, horizon, 0, H);
+    g.addColorStop(0, zone.sea);
+    g.addColorStop(1, 'rgba(5,8,20,.95)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, horizon, W, H - horizon);
+
+    // líneas de olas
+    ctx.strokeStyle = 'rgba(180,220,255,.10)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < 9; i++){
+      const y = horizon + 18 + i * 26;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 12){
+        const yy = y + Math.sin((x + state.camX * 0.6) * 0.012 + state.t * 1.2 + i) * 4;
+        x === 0 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+    }
+
+    // barcos
+    for (const b of boats){
+      const sx = mod(b.x - state.camX * 0.75, W + 300) - 150;
+      const sy = b.y * H + Math.sin(state.t * 1.4 + b.ph) * 3;
+      ctx.save();
+      ctx.globalAlpha = 0.8;
+      ctx.fillStyle = 'rgba(10,14,30,.9)';
+      ctx.beginPath();
+      ctx.moveTo(sx - 18 * b.s, sy);
+      ctx.lineTo(sx + 18 * b.s, sy);
+      ctx.lineTo(sx + 12 * b.s, sy + 7 * b.s);
+      ctx.lineTo(sx - 12 * b.s, sy + 7 * b.s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(232,200,119,.7)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx, sy - 22 * b.s);
+      ctx.lineTo(sx + 12 * b.s, sy - 4 * b.s);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // ballenas
+    for (const w of whales){
+      const sx = w.x - state.camX * 0.7;
+      if (sx < -200 || sx > W + 200) continue;
+      const sy = w.y * H + Math.sin(state.t * 0.7 + w.ph) * 6;
+      ctx.save();
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = 'rgba(120,170,220,.8)';
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, 46 * w.s, 14 * w.s, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(sx + 42 * w.s, sy);
+      ctx.lineTo(sx + 62 * w.s, sy - 14 * w.s);
+      ctx.lineTo(sx + 62 * w.s, sy + 14 * w.s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  /* =========================================================
+     DIBUJO — POSTES Y CABLES
+     ========================================================= */
+  function drawPosts(){
+    const cam = state.camX;
+    const visible = posts.filter(p => p.x - cam > -160 && p.x - cam < W + 160);
+
+    ctx.strokeStyle = 'rgba(8,10,22,.9)';
+    ctx.lineWidth = 2.4;
+
+    // cables entre postes consecutivos
+    for (let i = 0; i < visible.length - 1; i++){
+      const a = visible[i], b = visible[i + 1];
+      if (b.x - a.x > 900) continue;
+      const ax = a.x - cam, bx = b.x - cam;
+      const ay = groundY(a.x) - a.h, by = groundY(b.x) - b.h;
+      for (let k = 0; k < 3; k++){
+        const off = k * 8;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay + off);
+        ctx.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 + 34 + off, bx, by + off);
+        ctx.stroke();
+      }
+    }
+
+    // postes
+    for (const p of visible){
+      const sx = p.x - cam;
+      const gy = groundY(p.x);
+      const topY = gy - p.h;
+      ctx.save();
+      ctx.translate(sx, gy);
+      ctx.rotate(p.lean * 0.004);
+      ctx.strokeStyle = 'rgba(8,10,22,.95)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -p.h);
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-11, -p.h + 14);
+      ctx.lineTo(11, -p.h + 14);
+      ctx.moveTo(-8, -p.h + 26);
+      ctx.lineTo(8, -p.h + 26);
+      ctx.stroke();
+      ctx.restore();
+
+      // luz cálida en la punta
+      ctx.fillStyle = 'rgba(232,200,119,.55)';
+      ctx.beginPath();
+      ctx.arc(sx, topY - 2, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  /* =========================================================
+     DIBUJO — SUELO, FLORA Y LUCES
+     ========================================================= */
+  function drawGround(){
+    const cam = state.camX;
+    const step = IS_MOBILE ? 8 : 6;
+
+    ctx.beginPath();
+    for (let px = 0; px <= W; px += step){
+      const y = groundY(cam + px);
+      px === 0 ? ctx.moveTo(px, y) : ctx.lineTo(px, y);
+    }
+    ctx.lineTo(W, H);
+    ctx.lineTo(0, H);
+    ctx.closePath();
+
+    const g = ctx.createLinearGradient(0, H * GROUND_BASE - 40, 0, H);
+    g.addColorStop(0, 'rgba(14,20,40,.98)');
+    g.addColorStop(1, '#04060e');
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    // borde dorado del horizonte
+    ctx.beginPath();
+    for (let px = 0; px <= W; px += step){
+      const y = groundY(cam + px);
+      px === 0 ? ctx.moveTo(px, y) : ctx.lineTo(px, y);
+    }
+    ctx.strokeStyle = 'rgba(232,200,119,.35)';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+
+  function drawFlora(){
+    const cam = state.camX;
+    for (const f of flora){
+      const sx = f.x - cam;
+      if (sx < -20 || sx > W + 20) continue;
+      const gy = groundY(f.x);
+      const sway = Math.sin(state.t * 1.4 + f.ph) * 2.5;
+      ctx.strokeStyle = 'rgba(60,90,110,.55)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(sx, gy);
+      ctx.quadraticCurveTo(sx + sway * 0.5, gy - f.h * 0.6, sx + sway, gy - f.h);
+      ctx.stroke();
+
+      if (f.flower){
+        ctx.fillStyle = f.hue > 0.5 ? 'rgba(255,215,150,.8)' : 'rgba(255,190,220,.75)';
+        ctx.beginPath();
+        ctx.arc(sx + sway, gy - f.h, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawFireflies(){
+    const cam = state.camX;
+    for (const f of fireflies){
+      const sx = f.x - cam;
+      if (sx < -30 || sx > W + 30) continue;
+      const sy = f.y * H + Math.sin(state.t * f.sp + f.ph) * 12;
+      const a = 0.35 + 0.65 * Math.abs(Math.sin(state.t * f.sp * 1.7 + f.ph));
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.shadowColor = 'rgba(255,230,150,.9)';
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = 'rgba(255,240,190,.95)';
+      ctx.beginPath();
+      ctx.arc(sx, sy, f.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawLanterns(){
+    const cam = state.camX;
+    for (const l of lanterns){
+      const sx = l.x - cam;
+      if (sx < -60 || sx > W + 60) continue;
+      const gy = groundY(l.x);
+      const sy = gy - 58;
+      const glow = 0.6 + 0.4 * Math.sin(state.t * 2 + l.ph);
+      ctx.save();
+      ctx.globalAlpha = 0.85;
+      ctx.fillStyle = 'rgba(232,200,119,.9)';
+      ctx.shadowColor = 'rgba(255,210,120,.9)';
+      ctx.shadowBlur = 22 * glow;
+      ctx.beginPath();
+      ctx.arc(sx, sy, 3.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(232,200,119,.25)';
+      ctx.lineWidth = 0.8;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - 4);
+      ctx.lineTo(sx, gy);
+      ctx.stroke();
+    }
+  }
+
+  /* =========================================================
+     DIBUJO — LLUVIA
+     ========================================================= */
+  function drawRain(){
+    if (state.rain <= 0.01) return;
+    const cam = state.camX;
+    ctx.strokeStyle = `rgba(180,210,255,${0.22 * state.rain})`;
+    ctx.lineWidth = 1;
+    for (const r of rain){
+      const sx = mod(r.x - cam * 0.9, W + 100) - 50;
+      const sy = mod(r.y * H + state.t * r.sp * 260, H + 60) - 30;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx - 2, sy + r.len);
+      ctx.stroke();
     }
   }
 
@@ -1037,183 +987,189 @@
   function drawPlayer(){
     const sx = player.x - state.camX;
     const gy = groundY(player.x);
-    const bob = Math.sin(player.bob) * 2.2 * Math.min(1, Math.abs(player.v)/2);
-    const y = gy + bob;
+    const bob = Math.sin(player.bob) * 2.2;
 
-    ctx.beginPath();
-    ctx.ellipse(sx, gy + 2, 14, 4, 0, 0, Math.PI*2);
+    // sombra
     ctx.fillStyle = 'rgba(0,0,0,.45)';
+    ctx.beginPath();
+    ctx.ellipse(sx, gy + 2, 12, 4, 0, 0, Math.PI * 2);
     ctx.fill();
-
-    const aura = ctx.createRadialGradient(sx, y-26, 0, sx, y-26, 60);
-    aura.addColorStop(0,'rgba(232,200,119,.22)');
-    aura.addColorStop(1,'rgba(232,200,119,0)');
-    ctx.fillStyle = aura;
-    ctx.beginPath(); ctx.arc(sx, y-26, 60, 0, Math.PI*2); ctx.fill();
 
     ctx.save();
-    ctx.translate(sx, y);
-    ctx.scale(player.facing, 1);
+    ctx.translate(sx, gy + bob);
 
-    const step = Math.sin(player.bob) * 4 * Math.min(1, Math.abs(player.v)/2);
-    ctx.strokeStyle = '#0d1120';
-    ctx.lineWidth = 4;
-    ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(-3, -18); ctx.lineTo(-3 + step, 0); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(3, -18); ctx.lineTo(3 - step, 0); ctx.stroke();
-
+    // aura
+    const aura = ctx.createRadialGradient(0, -22, 0, 0, -22, 46);
+    aura.addColorStop(0, 'rgba(232,200,119,.22)');
+    aura.addColorStop(1, 'rgba(232,200,119,0)');
+    ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.moveTo(-9, -18);
-    ctx.quadraticCurveTo(-11, -34, 0, -40);
-    ctx.quadraticCurveTo(11, -34, 9, -18);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(232,200,119,.85)';
+    ctx.arc(0, -22, 46, 0, Math.PI * 2);
     ctx.fill();
 
+    // cuerpo
+    ctx.fillStyle = 'rgba(253,246,227,.92)';
     ctx.beginPath();
-    ctx.arc(0, -47, 7, 0, Math.PI*2);
-    ctx.fillStyle = '#fdf6e3';
+    ctx.moveTo(0, -30);
+    ctx.quadraticCurveTo(9, -18, 7, -2);
+    ctx.lineTo(-7, -2);
+    ctx.quadraticCurveTo(-9, -18, 0, -30);
     ctx.fill();
 
+    // cabeza
     ctx.beginPath();
-    ctx.arc(0, -49, 7.4, Math.PI*1.05, Math.PI*2.05);
-    ctx.fillStyle = '#1a1f36';
+    ctx.arc(0, -36, 6, 0, Math.PI * 2);
     ctx.fill();
 
+    // destello dorado
+    ctx.fillStyle = 'rgba(232,200,119,.9)';
     ctx.beginPath();
-    ctx.arc(-2.5, -49, 1.6, 0, Math.PI*2);
-    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    ctx.arc(player.facing * 2, -37, 1.3, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
   }
 
   /* =========================================================
-     RENDER
+     HUD
      ========================================================= */
-  function render(){
+  const zoneEl = document.getElementById('zone');
+  const progressEl = document.getElementById('progressBar');
+  let lastZoneName = '';
+
+  function updateHUD(){
+    const z = zoneAt(player.x);
+    if (z.name !== lastZoneName){
+      lastZoneName = z.name;
+      zoneEl.textContent = z.name;
+    }
+    const p = Math.min(100, Math.max(0, (player.x / WORLD_WIDTH) * 100));
+    progressEl.style.width = p.toFixed(1) + '%';
+  }
+
+  /* =========================================================
+     LÓGICA
+     ========================================================= */
+  function update(dt){
+    // velocidad objetivo
+    const accel = 0.18;
+    if (keys.left && !keys.right)      player.targetV = -player.speed;
+    else if (keys.right && !keys.left) player.targetV =  player.speed;
+    else                               player.targetV = 0;
+
+    player.v += (player.targetV - player.v) * accel;
+    player.x += player.v * dt * 60;
+
+    if (player.x < 60) { player.x = 60; player.v = 0; }
+    if (player.x > WORLD_WIDTH - 60){ player.x = WORLD_WIDTH - 60; player.v = 0; }
+
+    if (Math.abs(player.v) > 0.15){
+      player.facing = player.v > 0 ? 1 : -1;
+      player.bob += Math.abs(player.v) * 0.16;
+    }
+
+    // cámara con suavizado
+    state.targetCam = player.x - W * 0.42;
+    state.targetCam = Math.max(0, Math.min(WORLD_WIDTH - W, state.targetCam));
+    state.camX += (state.targetCam - state.camX) * 0.08;
+
+    // lluvia según zona (el mar)
+    const targetRain = (player.x > 3300 && player.x < 7200) ? 1 : 0;
+    state.rain += (targetRain - state.rain) * 0.02;
+
+    // estrellas fugaces
+    if (Math.random() < 0.008) spawnShooting();
+
+    updateMessages();
+    updateLetters();
+    updateHUD();
+
+    // final
+    if (!state.finished && player.x >= WORLD_WIDTH - 80){
+      state.finished = true;
+      state.running = false;
+      document.getElementById('finalText').textContent = FINAL_TEXT;
+      document.getElementById('endScreen').classList.remove('hidden');
+    }
+  }
+
+  function draw(){
     drawSky();
     drawStars();
+    drawConstellations();
     drawShooting();
     drawHearts();
-    drawConstellations();
-    drawMoon();
     drawClouds();
     drawBirds();
     drawBalloons();
     drawSea();
-    drawBoats();
-    drawWhales();
-    drawHills();
+    drawPosts();
     drawGround();
     drawFlora();
-    drawPosts();
     drawLanterns();
     drawFireflies();
-    drawPetals();
     drawButterflies();
+    drawPetals();
     drawRain();
     drawPlayer();
   }
 
   /* =========================================================
-     LOOP
+     BUCLE
      ========================================================= */
-  const barEl  = document.getElementById('progressBar');
-  const zoneEl = document.getElementById('zone');
-  let hudTick = 0;
-
-  function update(dt){
-    if (!state.running || state.paused || state.letterOpen) return;
-
-    const accel = 0.35;
-    if (keys.left)  player.targetV = -player.speed;
-    else if (keys.right) player.targetV = player.speed;
-    else player.targetV = 0;
-
-    player.v += (player.targetV - player.v) * accel;
-    if (Math.abs(player.v) < 0.02) player.v = 0;
-
-    player.x += player.v * dt * 0.06;
-    player.x = Math.max(60, Math.min(WORLD_WIDTH - 60, player.x));
-
-    if (player.v > 0.1) player.facing = 1;
-    if (player.v < -0.1) player.facing = -1;
-
-    player.bob += Math.abs(player.v) * dt * 0.012;
-
-    state.targetCam = Math.max(0, Math.min(WORLD_WIDTH - W, player.x - W/2));
-    state.camX += (state.targetCam - state.camX) * 0.08;
-
-    const zone = zoneAt(player.x);
-    const rainTarget = (zone.name === "El mar") ? 0.55 : 0;
-    state.rain += (rainTarget - state.rain) * 0.01;
-
-    hudTick += dt;
-    if (hudTick > 120){
-      hudTick = 0;
-      barEl.style.width = (player.x / WORLD_WIDTH) * 100 + '%';
-      zoneEl.textContent = zone.name;
-    }
-
-    updateMessages();
-    updateLetters();
-
-    if (player.x > WORLD_WIDTH - 220 && !state.finished){
-      state.finished = true;
-      document.getElementById('finalText').textContent = FINAL_TEXT;
-      document.getElementById('endScreen').classList.remove('hidden');
-      letterBtn.classList.remove('show');
-    }
-  }
-
   function loop(now){
-    const dt = Math.min(50, now - state.last);
+    const dt = Math.min(0.05, (now - state.last) / 1000);
     state.last = now;
-    state.t += dt;
 
-    update(dt);
-    render();
+    if (state.running && !state.paused && !state.letterOpen){
+      state.t += dt;
+      update(dt);
+    } else {
+      state.t += dt * 0.25;
+    }
 
-    if (Math.random() < 0.004 && shooting.length < 3) spawnShooting();
-
+    draw();
     requestAnimationFrame(loop);
   }
 
   /* =========================================================
      CONTROLES
      ========================================================= */
+  function setKey(dir, val){
+    if (dir === 'left')  keys.left  = val;
+    if (dir === 'right') keys.right = val;
+  }
+
   window.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') keys.left = true;
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
-    if (e.key === ' ') { e.preventDefault(); togglePause(); }
-    if (e.key === 'Enter' && nearLetter && !state.letterOpen) openLetter();
-    if (e.key === 'Escape' && state.letterOpen) closeLetter();
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft'  || k === 'a'){ setKey('left', true);  e.preventDefault(); }
+    if (k === 'arrowright' || k === 'd'){ setKey('right', true); e.preventDefault(); }
+    if (k === ' ' && state.running){ togglePause(); e.preventDefault(); }
+    if (k === 'escape' && state.letterOpen) closeLetter();
   });
   window.addEventListener('keyup', e => {
-    if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') keys.left = false;
-    if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    const k = e.key.toLowerCase();
+    if (k === 'arrowleft'  || k === 'a') setKey('left', false);
+    if (k === 'arrowright' || k === 'd') setKey('right', false);
   });
 
-  function hold(el, key){
-    const on  = e => { e.preventDefault(); keys[key] = true; };
-    const off = e => { e.preventDefault(); keys[key] = false; };
-    el.addEventListener('mousedown', on);
-    el.addEventListener('touchstart', on, {passive:false});
-    el.addEventListener('mouseup', off);
-    el.addEventListener('mouseleave', off);
-    el.addEventListener('touchend', off);
-    el.addEventListener('touchcancel', off);
+  function holdButton(el, dir){
+    const down = e => { e.preventDefault(); setKey(dir, true); };
+    const up   = e => { e.preventDefault(); setKey(dir, false); };
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('pointerleave', up);
   }
-  hold(document.getElementById('btnLeft'), 'left');
-  hold(document.getElementById('btnRight'), 'right');
+  holdButton(document.getElementById('btnLeft'), 'left');
+  holdButton(document.getElementById('btnRight'), 'right');
 
+  const btnPause = document.getElementById('btnPause');
   function togglePause(){
-    if (!state.running || state.finished) return;
     state.paused = !state.paused;
-    document.getElementById('btnPause').textContent = state.paused ? 'Seguir' : 'Pausa';
+    btnPause.textContent = state.paused ? 'Seguir' : 'Pausa';
   }
-  document.getElementById('btnPause').addEventListener('click', togglePause);
+  btnPause.addEventListener('click', togglePause);
 
   document.getElementById('btnStart').addEventListener('click', () => {
     document.getElementById('startScreen').classList.add('hidden');
@@ -1222,14 +1178,15 @@
   });
 
   document.getElementById('btnRestart').addEventListener('click', () => {
-    player.x = 140; player.v = 0; player.bob = 0;
+    player.x = 140; player.v = 0; player.targetV = 0; player.bob = 0;
     state.camX = 0; state.targetCam = 0;
-    state.finished = false; state.paused = false;
-    document.getElementById('btnPause').textContent = 'Pausa';
+    state.t = 0; state.rain = 0;
+    state.finished = false; state.paused = false; state.running = true;
+    btnPause.textContent = 'Pausa';
+    readLetters.clear();
+    activeMsg = -1;
+    msgEls.forEach(el => el.classList.remove('show'));
     document.getElementById('endScreen').classList.add('hidden');
-    if (activeMsg >= 0){ msgEls[activeMsg].classList.remove('show'); activeMsg = -1; }
-    closeLetter();
-    state.running = true;
     state.last = performance.now();
   });
 
@@ -1239,5 +1196,3 @@
   requestAnimationFrame(loop);
 })();
 </script>
-</body>
-</html>
