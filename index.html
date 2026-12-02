@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Nuestra Aventura</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,600;1,300&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
 <style>
@@ -14,7 +14,7 @@
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;overflow:hidden;background:var(--night);font-family:'Quicksand',sans-serif;color:var(--cream)}
-  canvas{display:block;position:fixed;inset:0;width:100%;height:100%}
+  canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 
   #hud{
     position:fixed;top:0;left:0;right:0;padding:18px 22px;
@@ -28,25 +28,64 @@
   #hint{opacity:.5;font-size:.7rem}
 
   /* ---- MENSAJES: uno solo visible a la vez ---- */
-  #messages{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden;display:block}
+  #messages{position:fixed;inset:0;pointer-events:none;z-index:15;overflow:hidden}
   .msg{
-    position:absolute !important;
-    left:50%;transform:translate(-50%,20px);
-    width:max-content;max-width:min(86vw,600px);
+    position:absolute;
+    left:50%;transform:translate(-50%,18px);
+    width:max-content;max-width:min(88vw,660px);
     padding:18px 26px;border-radius:20px;
-    background:radial-gradient(ellipse at center,rgba(7,11,26,.85) 0%,rgba(7,11,26,.6) 55%,rgba(7,11,26,0) 100%);
+    background:radial-gradient(ellipse at center,rgba(7,11,26,.82) 0%,rgba(7,11,26,.55) 55%,rgba(7,11,26,0) 100%);
     font-family:'Cormorant Garamond',serif;
-    font-size:clamp(1.1rem,3.2vw,1.95rem);
-    line-height:1.5;font-style:italic;text-align:center;
+    font-size:clamp(1.05rem,3vw,1.85rem);
+    line-height:1.55;font-style:italic;text-align:center;
     color:var(--gold-soft);
     text-shadow:0 0 22px rgba(232,200,119,.4),0 2px 10px rgba(0,0,0,.9);
     opacity:0;visibility:hidden;
-    transition:opacity 1.1s ease,transform 1.1s ease,visibility 1.1s;
+    transition:opacity .9s ease,transform .9s ease,visibility .9s;
     will-change:opacity,transform;
   }
   .msg.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
   .msg.sea{color:#b6e8ff;text-shadow:0 0 24px rgba(120,200,255,.45),0 2px 10px rgba(0,0,0,.9)}
   .msg.star{color:#ffffff;text-shadow:0 0 26px rgba(200,190,255,.55),0 2px 10px rgba(0,0,0,.9)}
+
+  /* ---- CARTAS ---- */
+  #letterBtn{
+    position:fixed;bottom:96px;left:50%;transform:translate(-50%,14px);
+    z-index:32;opacity:0;pointer-events:none;transition:.4s;
+    background:rgba(232,200,119,.14);border:1px solid var(--gold);
+    color:var(--gold-soft);padding:11px 24px;border-radius:999px;cursor:pointer;
+    font-family:'Quicksand',sans-serif;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;
+    backdrop-filter:blur(8px);box-shadow:0 0 26px rgba(232,200,119,.28);
+  }
+  #letterBtn.show{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
+
+  #letterOverlay{
+    position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;
+    padding:24px;background:rgba(4,7,18,.78);backdrop-filter:blur(6px);
+    opacity:0;pointer-events:none;transition:opacity .45s ease;
+  }
+  #letterOverlay.open{opacity:1;pointer-events:auto}
+  .letter{
+    position:relative;width:min(92vw,520px);max-height:80vh;overflow-y:auto;
+    padding:34px 30px 30px;border-radius:6px;
+    background:linear-gradient(160deg,#fdf6e3,#f3e6c4 70%,#ead9b0);
+    color:#3a2d1c;box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 1px rgba(232,200,119,.6);
+    transform:translateY(18px) scale(.97);transition:transform .45s ease;
+    font-family:'Cormorant Garamond',serif;
+  }
+  #letterOverlay.open .letter{transform:translateY(0) scale(1)}
+  .letter h3{
+    font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.45rem;
+    text-align:center;margin-bottom:.2em;color:#7a5c22;letter-spacing:.02em;
+  }
+  .letter .rule{width:60px;height:1px;background:rgba(122,92,34,.5);margin:0 auto 1.1em}
+  .letter p{font-size:1.08rem;line-height:1.75;margin-bottom:.85em;text-align:justify}
+  .letter .sign{text-align:right;font-style:italic;margin-top:1.2em;color:#7a5c22}
+  .letter .close{
+    position:absolute;top:10px;right:14px;background:none;border:none;cursor:pointer;
+    font-size:1.5rem;line-height:1;color:#7a5c22;opacity:.6;
+  }
+  .letter .close:hover{opacity:1}
 
   #controls{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:14px;z-index:30}
   .btn{
@@ -78,7 +117,7 @@
   .overlay .kbd{color:var(--gold);font-weight:500}
   #endScreen .final{
     font-family:'Cormorant Garamond',serif;font-style:italic;
-    font-size:clamp(1.3rem,4vw,2.2rem);color:var(--gold-soft);line-height:1.5;max-width:640px;
+    font-size:clamp(1.25rem,3.6vw,2rem);color:var(--gold-soft);line-height:1.55;max-width:640px;
   }
 
   @media (max-width:600px){
@@ -87,7 +126,10 @@
     #hint{display:none}
     #controls{bottom:18px;gap:10px}
     .btn{padding:10px 16px;font-size:.62rem;letter-spacing:.14em}
-    .msg{padding:14px 18px;max-width:88vw}
+    .msg{padding:14px 18px;max-width:90vw;font-size:clamp(1rem,4.2vw,1.35rem)}
+    #letterBtn{bottom:82px;font-size:.62rem;padding:10px 18px}
+    .letter{padding:28px 22px 24px}
+    .letter p{font-size:1rem}
   }
 </style>
 </head>
@@ -103,6 +145,18 @@
 
 <div id="messages"></div>
 
+<button id="letterBtn">✉ Abrir carta</button>
+
+<div id="letterOverlay">
+  <div class="letter" id="letterBody">
+    <button class="close" id="letterClose" aria-label="Cerrar">×</button>
+    <h3 id="letterTitle"></h3>
+    <div class="rule"></div>
+    <div id="letterText"></div>
+    <div class="sign" id="letterSign"></div>
+  </div>
+</div>
+
 <div id="controls">
   <button class="btn" id="btnLeft" aria-label="Izquierda">◀</button>
   <button class="btn ghost" id="btnPause">Pausa</button>
@@ -113,7 +167,8 @@
   <h1>Nuestra<br>Aventura</h1>
   <p>Un camino largo, sin prisa y sin peligros.<br>
      Solo tú, el cielo y todo lo que quiero decirte.<br><br>
-     Muévete con <span class="kbd">◀ ▶</span> o <span class="kbd">A / D</span>.</p>
+     Muévete con <span class="kbd">◀ ▶</span> o <span class="kbd">A / D</span>.<br>
+     Cuando aparezca una carta, ábrela.</p>
   <button class="btn" id="btnStart" style="padding:14px 40px">Comenzar</button>
 </div>
 
@@ -132,20 +187,22 @@
      ========================================================= */
   const WORLD_WIDTH = 16000;
   const GROUND_BASE = 0.80;
+  const IS_MOBILE = window.matchMedia('(max-width: 700px), (pointer: coarse)').matches;
 
   const canvas = document.getElementById('scene');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: false });
   let W = 0, H = 0, DPR = 1;
 
   function resize(){
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1.5 : 2);
     W = window.innerWidth;
     H = window.innerHeight;
-    canvas.width  = W * DPR;
-    canvas.height = H * DPR;
+    canvas.width  = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   }
   window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', () => setTimeout(resize, 120));
   resize();
 
   /* =========================================================
@@ -154,13 +211,15 @@
   const state = {
     camX: 0, targetCam: 0,
     running: false, paused: false, finished: false,
-    t: 0, last: performance.now(), rain: 0
+    t: 0, last: performance.now(), rain: 0,
+    letterOpen: false
   };
 
   const player = { x: 140, v: 0, targetV: 0, facing: 1, bob: 0, speed: 4.4 };
   const keys = { left:false, right:false };
 
   function rand(a,b){ return a + Math.random()*(b-a); }
+  const mod = (n, m) => ((n % m) + m) % m;
 
   /* =========================================================
      ZONAS
@@ -185,92 +244,188 @@
   }
 
   /* =========================================================
-     MENSAJES
+     MENSAJES — frases de 2 y 3 líneas
      ========================================================= */
   const MESSAGES = [
-    { x: 500,   where:"sky",  text:"Todo empezó con una mirada." },
-    { x: 1500,  where:"sky",  text:"Y sin darme cuenta, ya no quería mirar a nadie más." },
-    { x: 2500,  where:"sea",  text:"Contigo hasta el mar se queda quieto." },
-    { x: 3500,  where:"sky",  text:"No sé a dónde vamos. Solo sé con quién." },
-    { x: 4500,  where:"sea",  text:"Cada ola suena a tu nombre." },
-    { x: 5500,  where:"sea",  text:"Si me pierdo, búscame donde el agua se vuelve cielo." },
-    { x: 6500,  where:"sky",  text:"Me gusta el silencio cuando es contigo." },
-    { x: 7500,  where:"star", text:"Subimos tanto que ahora caminamos entre estrellas." },
-    { x: 8500,  where:"star", text:"Hay miles, y aun así solo busco la tuya." },
-    { x: 9500,  where:"star", text:"Tú eres la única que no titubea." },
-    { x: 10500, where:"sky",  text:"Y de pronto, amaneció." },
-    { x: 11500, where:"sky",  text:"Como si el cielo también quisiera verte." },
-    { x: 12500, where:"sea",  text:"Un día más a tu lado. Otro amanecer que no quiero perder." },
-    { x: 13500, where:"sky",  text:"Lo simple se vuelve enorme contigo." },
-    { x: 14500, where:"star", text:"Vamos a la luna. Ahí nadie nos molesta." },
-    { x: 15400, where:"star", text:"Y si el camino se acaba… lo inventamos otra vez." }
+    { x: 500,   where:"sky",  text:"Todo empezó con una mirada que duró<br>un segundo de más, y sin darme cuenta<br>ya estaba pensando en ti." },
+    { x: 1500,  where:"sky",  text:"Y sin darme cuenta, ya no quería<br>mirar a nadie más. El mundo entero<br>se volvió un fondo, y tú el centro." },
+    { x: 2500,  where:"sea",  text:"Contigo hasta el mar se queda quieto.<br>Las olas bajan la voz para escucharte<br>y yo me quedo callado, mirándote." },
+    { x: 3500,  where:"sky",  text:"No sé a dónde vamos.<br>Solo sé con quién, y con eso<br>me basta para el resto del camino." },
+    { x: 4500,  where:"sea",  text:"Cada ola suena a tu nombre.<br>Lo repite el agua, lo repite el viento,<br>y yo lo repito por si acaso." },
+    { x: 5500,  where:"sea",  text:"Si me pierdo, búscame donde<br>el agua se vuelve cielo. Ahí estaré,<br>esperando que llegues a buscarme." },
+    { x: 6500,  where:"sky",  text:"Me gusta el silencio cuando es contigo.<br>No hace falta hablar para saber<br>que los dos estamos pensando lo mismo." },
+    { x: 7500,  where:"star", text:"Subimos tanto que ahora<br>caminamos entre estrellas, y aun así<br>la más brillante sigues siendo tú." },
+    { x: 8500,  where:"star", text:"Hay miles, y aun así solo busco la tuya.<br>La reconocería entre todas,<br>como reconozco tu voz en la oscuridad." },
+    { x: 9500,  where:"star", text:"Tú eres la única que no titubea.<br>Cuando todo se mueve, tú te quedas;<br>y cuando me pierdo, tú me encuentras." },
+    { x: 10500, where:"sky",  text:"Y de pronto, amaneció.<br>Como si el cielo, cansado de esperar,<br>hubiera decidido verte despertar." },
+    { x: 11500, where:"sky",  text:"Como si el cielo también quisiera verte.<br>Se pinta de naranja solo para ti,<br>y yo me quedo mirando, sin decir nada." },
+    { x: 12500, where:"sea",  text:"Un día más a tu lado.<br>Otro amanecer que no quiero perder,<br>otra razón para no soltarte nunca." },
+    { x: 13500, where:"sky",  text:"Lo simple se vuelve enorme contigo.<br>Un mensaje, una risa, un silencio;<br>todo pesa distinto cuando estás." },
+    { x: 14500, where:"star", text:"Vamos a la luna.<br>Ahí nadie nos molesta, nadie opina,<br>y el tiempo se queda dormido con nosotros." },
+    { x: 15400, where:"star", text:"Y si el camino se acaba…<br>lo inventamos otra vez, desde cero,<br>con tal de seguir caminando juntos." }
   ];
 
   const FINAL_TEXT = "No es el final de nada. Es solo el punto donde el camino se vuelve a nosotros.";
 
   const msgLayer = document.getElementById('messages');
-  MESSAGES.forEach(m => {
+  const msgEls = MESSAGES.map(m => {
     const el = document.createElement('div');
     el.className = 'msg ' + m.where;
-    el.textContent = m.text;
-    el.style.top = m.where === 'sea' ? '60%' : (m.where === 'star' ? '30%' : '17%');
+    el.innerHTML = m.text;
+    el.style.top = m.where === 'sea' ? '58%' : (m.where === 'star' ? '26%' : '15%');
     msgLayer.appendChild(el);
-    m.el = el;
+    return el;
   });
 
-  let activeMsg = null;
+  let activeMsg = -1;
   function updateMessages(){
     const center = state.camX + W / 2;
     const range = Math.min(W * 0.30, 420);
 
-    let best = null, bestDist = Infinity;
-    for (const m of MESSAGES){
-      const d = Math.abs(m.x - center);
-      if (d < range && d < bestDist){ best = m; bestDist = d; }
+    let best = -1, bestDist = Infinity;
+    for (let i = 0; i < MESSAGES.length; i++){
+      const d = Math.abs(MESSAGES[i].x - center);
+      if (d < range && d < bestDist){ best = i; bestDist = d; }
     }
 
     if (best !== activeMsg){
-      if (activeMsg) activeMsg.el.classList.remove('show');
+      if (activeMsg >= 0) msgEls[activeMsg].classList.remove('show');
       activeMsg = best;
-      if (activeMsg) activeMsg.el.classList.add('show');
+      if (activeMsg >= 0) msgEls[activeMsg].classList.add('show');
     }
   }
 
   /* =========================================================
-     PARTÍCULAS
+     CARTAS
      ========================================================= */
+  const LETTERS = [
+    {
+      x: 2000, title: "La primera vez que te vi",
+      body: [
+        "No sé si te acuerdas del día en que nos vimos por primera vez. Yo sí, y lo recuerdo mejor de lo que me gustaría admitir: lo que llevabas puesto, la forma en que te reíste, y esa sensación rara de que el tiempo se había puesto de acuerdo conmigo.",
+        "No pasó nada ese día. Nada más que una conversación normal. Pero salí de ahí pensando en ti, y ya no dejé de pensar en ti."
+      ],
+      sign: "Tuyo, siempre."
+    },
+    {
+      x: 5000, title: "Lo que no te digo",
+      body: [
+        "Hay cosas que pienso y no te digo. Que me gusta cómo se te ilumina la cara cuando hablas de lo que te apasiona. Que me acuerdo de tus frases y las repito en mi cabeza cuando estoy solo.",
+        "No te las digo porque me da vergüenza, pero aquí quedan escritas, para que algún día las leas y sepas que no me las inventé ahora."
+      ],
+      sign: "Con todo mi cariño."
+    },
+    {
+      x: 8000, title: "Cuando discutimos",
+      body: [
+        "Sé que no siempre es fácil. Hay días en los que nos decimos cosas que no sentimos, y otros en los que el silencio pesa más que cualquier palabra.",
+        "Pero incluso en esos días, cuando me voy a dormir molesto, me doy cuenta de que sigo queriendo que seas tú la última persona con la que hablo y la primera con la que me despierto."
+      ],
+      sign: "Aun cuando no lo parezca."
+    },
+    {
+      x: 11000, title: "El miedo de perderte",
+      body: [
+        "Ya nos perdimos una vez, y no quiero que vuelva a pasar. No porque no pueda estar solo, sino porque contigo todo es mejor: hasta los días malos, hasta las cosas aburridas.",
+        "Así que si algún día dudas, si sientes que no soy suficiente, dímelo. Prefiero mil conversaciones incómodas a una sola en la que no estés."
+      ],
+      sign: "Sin condiciones."
+    },
+    {
+      x: 14000, title: "La promesa",
+      body: [
+        "Te prometo que voy a intentarlo todos los días. No prometo ser perfecto, porque no lo soy, ni prometo no equivocarme, porque lo haré.",
+        "Pero sí prometo elegirte. Cada mañana, otra vez, aunque el día venga torcido. Eso es lo único que puedo prometerte de verdad, y es lo único que necesito prometerte."
+      ],
+      sign: "Para siempre, Jenifer."
+    }
+  ];
+
+  const letterBtn   = document.getElementById('letterBtn');
+  const letterOv    = document.getElementById('letterOverlay');
+  const letterTitle = document.getElementById('letterTitle');
+  const letterText  = document.getElementById('letterText');
+  const letterSign  = document.getElementById('letterSign');
+  const letterBody  = document.getElementById('letterBody');
+
+  let nearLetter = null;
+  const readLetters = new Set();
+
+  function updateLetters(){
+    const center = state.camX + W / 2;
+    let best = null, bestDist = Infinity;
+    for (const l of LETTERS){
+      const d = Math.abs(l.x - center);
+      if (d < 260 && d < bestDist){ best = l; bestDist = d; }
+    }
+    nearLetter = best;
+
+    if (best && !state.letterOpen){
+      letterBtn.classList.add('show');
+      letterBtn.textContent = readLetters.has(best.title) ? '✉ Leer otra vez' : '✉ Abrir carta';
+    } else {
+      letterBtn.classList.remove('show');
+    }
+  }
+
+  function openLetter(){
+    if (!nearLetter) return;
+    letterTitle.textContent = nearLetter.title;
+    letterText.innerHTML = nearLetter.body.map(p => `<p>${p}</p>`).join('');
+    letterSign.textContent = nearLetter.sign;
+    letterBody.scrollTop = 0;
+    letterOv.classList.add('open');
+    state.letterOpen = true;
+    letterBtn.classList.remove('show');
+    readLetters.add(nearLetter.title);
+  }
+  function closeLetter(){
+    letterOv.classList.remove('open');
+    state.letterOpen = false;
+    updateLetters();
+  }
+
+  letterBtn.addEventListener('click', openLetter);
+  document.getElementById('letterClose').addEventListener('click', closeLetter);
+  letterOv.addEventListener('click', e => { if (e.target === letterOv) closeLetter(); });
+
+  /* =========================================================
+     PARTÍCULAS (cantidades reducidas en móvil)
+     ========================================================= */
+  const q = (n) => IS_MOBILE ? Math.round(n * 0.55) : n;
+
   const stars = [];
-  for (let i = 0; i < 300; i++){
+  for (let i = 0; i < q(300); i++){
     stars.push({ x: rand(0,WORLD_WIDTH), y: Math.random()*0.58, r: rand(0.3,1.8), tw: rand(0,Math.PI*2), sp: rand(0.4,2) });
   }
 
   const clouds = [];
-  for (let i = 0; i < 34; i++){
+  for (let i = 0; i < q(34); i++){
     clouds.push({ x: rand(0,WORLD_WIDTH), y: rand(0.05,0.42), w: rand(80,260), h: rand(16,40), a: rand(0.04,0.14), sp: rand(0.05,0.18) });
   }
 
   const fireflies = [];
-  for (let i = 0; i < 90; i++){
+  for (let i = 0; i < q(90); i++){
     fireflies.push({ x: rand(0,WORLD_WIDTH), y: rand(0.42,0.80), r: rand(0.8,2.6), ph: rand(0,Math.PI*2), sp: rand(0.3,0.9) });
   }
 
   const birds = [];
-  for (let i = 0; i < 22; i++){
+  for (let i = 0; i < q(22); i++){
     birds.push({ x: rand(0,WORLD_WIDTH), y: rand(0.12,0.45), s: rand(0.6,1.4), ph: rand(0,Math.PI*2), sp: rand(0.6,1.4) });
   }
 
   const boats = [];
-  for (let i = 0; i < 9; i++){
+  for (let i = 0; i < q(9); i++){
     boats.push({ x: rand(0,WORLD_WIDTH), y: rand(0.66,0.72), s: rand(0.7,1.3), ph: rand(0,Math.PI*2) });
   }
 
   const whales = [];
-  for (let i = 0; i < 5; i++){
+  for (let i = 0; i < q(5); i++){
     whales.push({ x: rand(2000,WORLD_WIDTH), y: rand(0.74,0.80), s: rand(0.8,1.5), ph: rand(0,Math.PI*2) });
   }
 
   const flora = [];
-  for (let i = 0; i < 460; i++){
+  for (let i = 0; i < q(460); i++){
     flora.push({ x: rand(0,WORLD_WIDTH), h: rand(6,18), ph: rand(0,Math.PI*2), flower: Math.random() < 0.35, hue: Math.random() });
   }
 
@@ -285,7 +440,7 @@
   }
 
   const petals = [];
-  for (let i = 0; i < 60; i++){
+  for (let i = 0; i < q(60); i++){
     petals.push({ x: rand(0,WORLD_WIDTH), y: rand(0.1,0.9), r: rand(1.5,3.5), ph: rand(0,Math.PI*2), sp: rand(0.3,0.8), rot: rand(0,Math.PI*2) });
   }
 
@@ -297,7 +452,7 @@
 
   // ---- CORAZONES DE ESTRELLAS ----
   const hearts = [];
-  for (let i = 0; i < 14; i++){
+  for (let i = 0; i < q(14); i++){
     hearts.push({
       x: rand(600, WORLD_WIDTH - 600),
       y: rand(0.07, 0.30),
@@ -320,19 +475,19 @@
 
   // ---- MARIPOSAS ----
   const butterflies = [];
-  for (let i = 0; i < 18; i++){
+  for (let i = 0; i < q(18); i++){
     butterflies.push({ x: rand(0,WORLD_WIDTH), y: rand(0.45,0.78), ph: rand(0,Math.PI*2), sp: rand(0.5,1.2), hue: Math.random() });
   }
 
   // ---- GLOBOS ----
   const balloons = [];
-  for (let i = 0; i < 10; i++){
+  for (let i = 0; i < q(10); i++){
     balloons.push({ x: rand(0,WORLD_WIDTH), y: rand(0.18,0.55), s: rand(0.7,1.3), ph: rand(0,Math.PI*2), sp: rand(0.2,0.5) });
   }
 
   // ---- LLUVIA ----
   const rain = [];
-  for (let i = 0; i < 140; i++){
+  for (let i = 0; i < q(140); i++){
     rain.push({ x: rand(0,WORLD_WIDTH), y: Math.random(), len: rand(10,26), sp: rand(0.6,1.4) });
   }
 
@@ -363,12 +518,10 @@
     ctx.fillStyle = g;
     ctx.fillRect(0,0,W,H);
   }
-
-  function drawStars(){
+    function drawStars(){
     const t = state.t;
     for (const s of stars){
-      const sx = s.x - state.camX * 0.35;
-      const x = ((sx % (W+200)) + W+200) % (W+200) - 100;
+      const x = mod(s.x - state.camX * 0.35, W + 200) - 100;
       const a = 0.3 + 0.7 * Math.abs(Math.sin(t*0.001*s.sp + s.tw));
       ctx.beginPath();
       ctx.arc(x, s.y*H, s.r, 0, Math.PI*2);
@@ -424,8 +577,7 @@
 
   function drawClouds(){
     for (const c of clouds){
-      const sx = c.x - state.camX*0.25 - state.t*0.004*c.sp*60;
-      const x = ((sx % (W+500)) + W+500) % (W+500) - 250;
+      const x = mod(c.x - state.camX*0.25 - state.t*0.004*c.sp*60, W+500) - 250;
       ctx.beginPath();
       ctx.ellipse(x, c.y*H, c.w, c.h, 0, 0, Math.PI*2);
       ctx.fillStyle = `rgba(255,250,235,${c.a})`;
@@ -434,14 +586,13 @@
   }
 
   function drawBirds(){
+    ctx.strokeStyle = 'rgba(20,25,45,.55)';
+    ctx.lineCap = 'round';
     for (const b of birds){
-      const sx = b.x - state.camX*0.55 + Math.sin(state.t*0.0004*b.sp + b.ph)*40;
-      const x = ((sx % (W+300)) + W+300) % (W+300) - 150;
+      const x = mod(b.x - state.camX*0.55 + Math.sin(state.t*0.0004*b.sp + b.ph)*40, W+300) - 150;
       const y = b.y*H + Math.sin(state.t*0.001*b.sp + b.ph)*10;
       const flap = Math.sin(state.t*0.006*b.sp + b.ph) * 5 * b.s;
-      ctx.strokeStyle = 'rgba(20,25,45,.55)';
       ctx.lineWidth = 1.6*b.s;
-      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(x - 7*b.s, y + flap);
       ctx.quadraticCurveTo(x - 3*b.s, y - 3*b.s, x, y);
@@ -462,7 +613,6 @@
     ctx.fillStyle = g;
     ctx.fillRect(0,horizon,W,H-horizon);
 
-    // reflejo de la luna en el agua
     const mx = W*0.82 - state.camX*0.02;
     for (let i = 0; i < 22; i++){
       const y = horizon + 8 + i*((H-horizon)/24);
@@ -477,7 +627,7 @@
     for (let i = 0; i < 26; i++){
       const y = horizon + 14 + i*((H-horizon)/28);
       const off = Math.sin(state.t*0.0012 + i*0.7)*26;
-      const x = ((i*137 - state.camX*0.18 + off) % (W+200)) - 100;
+      const x = mod(i*137 - state.camX*0.18 + off, W+200) - 100;
       ctx.beginPath();
       ctx.moveTo(x,y);
       ctx.lineTo(x + 60 + (i%4)*22, y);
@@ -487,8 +637,7 @@
 
   function drawBoats(){
     for (const b of boats){
-      const sx = b.x - state.camX*0.3;
-      const x = ((sx % (W+400)) + W+400) % (W+400) - 200;
+      const x = mod(b.x - state.camX*0.3, W+400) - 200;
       const y = b.y*H + Math.sin(state.t*0.001 + b.ph)*2;
       ctx.fillStyle = 'rgba(10,14,30,.65)';
       ctx.beginPath();
@@ -510,8 +659,7 @@
 
   function drawWhales(){
     for (const w of whales){
-      const sx = w.x - state.camX*0.5;
-      const x = ((sx % (W+600)) + W+600) % (W+600) - 300;
+      const x = mod(w.x - state.camX*0.5, W+600) - 300;
       const y = w.y*H + Math.sin(state.t*0.0008 + w.ph)*6;
       ctx.fillStyle = 'rgba(8,12,28,.55)';
       ctx.beginPath();
@@ -532,7 +680,7 @@
   function drawHills(){
     ctx.beginPath();
     ctx.moveTo(0,H);
-    for (let px = 0; px <= W; px += 12){
+    for (let px = 0; px <= W; px += 16){
       const wx = state.camX*0.45 + px;
       ctx.lineTo(px, H*0.70 + Math.sin(wx*0.0012)*40 + Math.sin(wx*0.0005+1)*60);
     }
@@ -542,7 +690,7 @@
 
     ctx.beginPath();
     ctx.moveTo(0,H);
-    for (let px = 0; px <= W; px += 10){
+    for (let px = 0; px <= W; px += 14){
       const wx = state.camX*0.7 + px;
       ctx.lineTo(px, H*0.76 + Math.sin(wx*0.0018+2)*28 + Math.sin(wx*0.0007)*40);
     }
@@ -554,7 +702,7 @@
   function drawGround(){
     ctx.beginPath();
     ctx.moveTo(0,H);
-    for (let px = 0; px <= W; px += 6) ctx.lineTo(px, groundY(state.camX+px));
+    for (let px = 0; px <= W; px += 8) ctx.lineTo(px, groundY(state.camX+px));
     ctx.lineTo(W,H); ctx.closePath();
     const g = ctx.createLinearGradient(0,H*0.7,0,H);
     g.addColorStop(0,'#141a30');
@@ -563,16 +711,17 @@
     ctx.fill();
 
     ctx.beginPath();
-    for (let px = 0; px <= W; px += 6){
+    for (let px = 0; px <= W; px += 8){
       const y = groundY(state.camX+px);
       px === 0 ? ctx.moveTo(px,y) : ctx.lineTo(px,y);
     }
-        ctx.strokeStyle = 'rgba(232,200,119,.22)';
+    ctx.strokeStyle = 'rgba(232,200,119,.22)';
     ctx.lineWidth = 1.4;
     ctx.stroke();
   }
 
   function drawFlora(){
+    ctx.lineWidth = 1.4;
     for (const f of flora){
       const sx = f.x - state.camX;
       if (sx < -40 || sx > W + 40) continue;
@@ -580,7 +729,6 @@
       const sway = Math.sin(state.t*0.0016 + f.ph) * 3;
 
       ctx.strokeStyle = 'rgba(120,150,120,.45)';
-      ctx.lineWidth = 1.4;
       ctx.beginPath();
       ctx.moveTo(sx, gy);
       ctx.quadraticCurveTo(sx + sway*0.5, gy - f.h*0.6, sx + sway, gy - f.h);
@@ -654,9 +802,8 @@
 
   function drawPetals(){
     for (const p of petals){
-      const sx = p.x - state.camX*0.8 - state.t*0.02*p.sp;
-      const x = ((sx % (W+200)) + W+200) % (W+200) - 100;
-      const y = ((p.y*H + state.t*0.015*p.sp) % (H+100)) - 50;
+      const x = mod(p.x - state.camX*0.8 - state.t*0.02*p.sp, W+200) - 100;
+      const y = mod(p.y*H + state.t*0.015*p.sp, H+100) - 50;
       const rot = p.rot + state.t*0.001*p.sp;
       ctx.save();
       ctx.translate(x,y);
@@ -694,8 +841,7 @@
 
   function drawBalloons(){
     for (const b of balloons){
-      const sx = b.x - state.camX*0.6 + Math.sin(state.t*0.0005 + b.ph)*30;
-      const x = ((sx % (W+400)) + W+400) % (W+400) - 200;
+      const x = mod(b.x - state.camX*0.6 + Math.sin(state.t*0.0005 + b.ph)*30, W+400) - 200;
       const y = b.y*H + Math.sin(state.t*0.0008*b.sp + b.ph)*14;
 
       ctx.save();
@@ -731,9 +877,8 @@
     ctx.strokeStyle = `rgba(180,210,255,${0.35*state.rain})`;
     ctx.lineWidth = 1;
     for (const r of rain){
-      const sx = r.x - state.camX*0.9;
-      const x = ((sx % (W+200)) + W+200) % (W+200) - 100;
-      const y = ((r.y*H + state.t*0.35*r.sp) % (H+100)) - 50;
+      const x = mod(r.x - state.camX*0.9, W+200) - 100;
+      const y = mod(r.y*H + state.t*0.35*r.sp, H+100) - 50;
       ctx.beginPath();
       ctx.moveTo(x, y);
       ctx.lineTo(x - 3, y + r.len);
@@ -803,8 +948,7 @@
 
   function drawHearts(){
     for (const h of hearts){
-      const sx = h.x - state.camX * 0.4;
-      const x = ((sx % (W+400)) + W+400) % (W+400) - 200;
+      const x = mod(h.x - state.camX * 0.4, W+400) - 200;
       const y = h.y * H + Math.sin(state.t*0.0009*h.sp + h.ph) * 8;
       const beat = 1 + Math.sin(state.t*0.003*h.sp + h.ph) * 0.08;
 
@@ -896,13 +1040,11 @@
     const bob = Math.sin(player.bob) * 2.2 * Math.min(1, Math.abs(player.v)/2);
     const y = gy + bob;
 
-    // sombra
     ctx.beginPath();
     ctx.ellipse(sx, gy + 2, 14, 4, 0, 0, Math.PI*2);
     ctx.fillStyle = 'rgba(0,0,0,.45)';
     ctx.fill();
 
-    // aura
     const aura = ctx.createRadialGradient(sx, y-26, 0, sx, y-26, 60);
     aura.addColorStop(0,'rgba(232,200,119,.22)');
     aura.addColorStop(1,'rgba(232,200,119,0)');
@@ -913,7 +1055,6 @@
     ctx.translate(sx, y);
     ctx.scale(player.facing, 1);
 
-    // piernas
     const step = Math.sin(player.bob) * 4 * Math.min(1, Math.abs(player.v)/2);
     ctx.strokeStyle = '#0d1120';
     ctx.lineWidth = 4;
@@ -921,7 +1062,6 @@
     ctx.beginPath(); ctx.moveTo(-3, -18); ctx.lineTo(-3 + step, 0); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(3, -18); ctx.lineTo(3 - step, 0); ctx.stroke();
 
-    // cuerpo (vestido)
     ctx.beginPath();
     ctx.moveTo(-9, -18);
     ctx.quadraticCurveTo(-11, -34, 0, -40);
@@ -930,19 +1070,16 @@
     ctx.fillStyle = 'rgba(232,200,119,.85)';
     ctx.fill();
 
-    // cabeza
     ctx.beginPath();
     ctx.arc(0, -47, 7, 0, Math.PI*2);
     ctx.fillStyle = '#fdf6e3';
     ctx.fill();
 
-    // cabello
     ctx.beginPath();
     ctx.arc(0, -49, 7.4, Math.PI*1.05, Math.PI*2.05);
     ctx.fillStyle = '#1a1f36';
     ctx.fill();
 
-    // brillo
     ctx.beginPath();
     ctx.arc(-2.5, -49, 1.6, 0, Math.PI*2);
     ctx.fillStyle = 'rgba(255,255,255,.9)';
@@ -982,10 +1119,13 @@
   /* =========================================================
      LOOP
      ========================================================= */
-  function update(dt){
-    if (!state.running || state.paused) return;
+  const barEl  = document.getElementById('progressBar');
+  const zoneEl = document.getElementById('zone');
+  let hudTick = 0;
 
-    // movimiento
+  function update(dt){
+    if (!state.running || state.paused || state.letterOpen) return;
+
     const accel = 0.35;
     if (keys.left)  player.targetV = -player.speed;
     else if (keys.right) player.targetV = player.speed;
@@ -1002,28 +1142,28 @@
 
     player.bob += Math.abs(player.v) * dt * 0.012;
 
-    // cámara suave
-    state.targetCam = player.x - W/2;
-    state.targetCam = Math.max(0, Math.min(WORLD_WIDTH - W, state.targetCam));
+    state.targetCam = Math.max(0, Math.min(WORLD_WIDTH - W, player.x - W/2));
     state.camX += (state.targetCam - state.camX) * 0.08;
 
-    // lluvia según zona
     const zone = zoneAt(player.x);
     const rainTarget = (zone.name === "El mar") ? 0.55 : 0;
     state.rain += (rainTarget - state.rain) * 0.01;
 
-    // HUD
-    const pct = (player.x / WORLD_WIDTH) * 100;
-    document.getElementById('progressBar').style.width = pct + '%';
-    document.getElementById('zone').textContent = zone.name;
+    hudTick += dt;
+    if (hudTick > 120){
+      hudTick = 0;
+      barEl.style.width = (player.x / WORLD_WIDTH) * 100 + '%';
+      zoneEl.textContent = zone.name;
+    }
 
     updateMessages();
+    updateLetters();
 
-    // final
     if (player.x > WORLD_WIDTH - 220 && !state.finished){
       state.finished = true;
       document.getElementById('finalText').textContent = FINAL_TEXT;
       document.getElementById('endScreen').classList.remove('hidden');
+      letterBtn.classList.remove('show');
     }
   }
 
@@ -1047,6 +1187,8 @@
     if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') keys.left = true;
     if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
     if (e.key === ' ') { e.preventDefault(); togglePause(); }
+    if (e.key === 'Enter' && nearLetter && !state.letterOpen) openLetter();
+    if (e.key === 'Escape' && state.letterOpen) closeLetter();
   });
   window.addEventListener('keyup', e => {
     if (e.key === 'ArrowLeft'  || e.key === 'a' || e.key === 'A') keys.left = false;
@@ -1085,7 +1227,8 @@
     state.finished = false; state.paused = false;
     document.getElementById('btnPause').textContent = 'Pausa';
     document.getElementById('endScreen').classList.add('hidden');
-    if (activeMsg){ activeMsg.el.classList.remove('show'); activeMsg = null; }
+    if (activeMsg >= 0){ msgEls[activeMsg].classList.remove('show'); activeMsg = -1; }
+    closeLetter();
     state.running = true;
     state.last = performance.now();
   });
